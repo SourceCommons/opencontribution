@@ -1,0 +1,483 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/SourceCommons/opencontribution/main/schema/ocs.schema.json",
+  "title": "Open Contribution Standard 0.1",
+  "description": "Data objects of the Open Contribution Standard. Each object is under $defs.",
+  "$defs": {
+    "uuid": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "httpsUrl": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://"
+    },
+    "level": {
+      "enum": [
+        "biggest",
+        "top",
+        "contributor"
+      ]
+    },
+    "contributionType": {
+      "enum": [
+        "participant",
+        "active_contributor",
+        "open_source",
+        "open_data",
+        "financial_supporter",
+        "major_sponsor",
+        "power_user",
+        "cosignatory",
+        "member",
+        "advocate",
+        "first_adopter"
+      ]
+    },
+    "organization": {
+      "type": "object",
+      "required": [
+        "id",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "url": {
+          "$ref": "#/$defs/httpsUrl"
+        },
+        "domains": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "hostname"
+          },
+          "uniqueItems": true
+        },
+        "country": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$"
+        },
+        "logo": {
+          "$ref": "#/$defs/httpsUrl"
+        }
+      }
+    },
+    "initiative": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "url",
+        "steward"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "url": {
+          "$ref": "#/$defs/httpsUrl"
+        },
+        "steward": {
+          "$ref": "#/$defs/organization"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500
+        }
+      }
+    },
+    "badge": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "level"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "level": {
+          "$ref": "#/$defs/level"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 300
+        }
+      }
+    },
+    "contribution": {
+      "type": "object",
+      "required": [
+        "id",
+        "initiative",
+        "contributor",
+        "type",
+        "level",
+        "year",
+        "status",
+        "issuedAt"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "initiative": {
+          "$ref": "#/$defs/initiative"
+        },
+        "contributor": {
+          "$ref": "#/$defs/organization"
+        },
+        "type": {
+          "$ref": "#/$defs/contributionType"
+        },
+        "level": {
+          "$ref": "#/$defs/level"
+        },
+        "badge": {
+          "$ref": "#/$defs/badge"
+        },
+        "year": {
+          "type": "integer",
+          "minimum": 2000,
+          "maximum": 2100
+        },
+        "status": {
+          "enum": [
+            "active",
+            "revoked"
+          ]
+        },
+        "issuedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "offerSummary": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "provider"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "provider": {
+          "type": "object",
+          "required": [
+            "name"
+          ],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "url": {
+              "$ref": "#/$defs/httpsUrl"
+            }
+          }
+        },
+        "endsOn": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        }
+      }
+    },
+    "certificate": {
+      "type": "object",
+      "required": [
+        "code",
+        "url",
+        "contribution",
+        "badgeUrl"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{16}$"
+        },
+        "url": {
+          "$ref": "#/$defs/httpsUrl"
+        },
+        "contribution": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/contribution"
+            },
+            {
+              "properties": {
+                "status": {
+                  "const": "active"
+                }
+              }
+            }
+          ]
+        },
+        "badgeUrl": {
+          "$ref": "#/$defs/httpsUrl"
+        },
+        "offers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/offerSummary"
+          }
+        }
+      }
+    },
+    "eligibility": {
+      "type": "object",
+      "required": [
+        "initiatives",
+        "minLevel",
+        "minInitiatives",
+        "wholeOrganization"
+      ],
+      "properties": {
+        "initiatives": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/uuid"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "minLevel": {
+          "$ref": "#/$defs/level"
+        },
+        "type": {
+          "$ref": "#/$defs/contributionType"
+        },
+        "year": {
+          "type": "integer",
+          "minimum": 2000,
+          "maximum": 2100
+        },
+        "minInitiatives": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20,
+          "default": 1
+        },
+        "wholeOrganization": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "offer": {
+      "type": "object",
+      "required": [
+        "id",
+        "provider",
+        "title",
+        "delivery",
+        "startsOn",
+        "status",
+        "eligibility"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "provider": {
+          "$ref": "#/$defs/organization"
+        },
+        "sponsor": {
+          "$ref": "#/$defs/organization"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "details": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "delivery": {
+          "enum": [
+            "code",
+            "link",
+            "contact"
+          ]
+        },
+        "link": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/httpsUrl"
+            }
+          ],
+          "maxLength": 500
+        },
+        "contact": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "startsOn": {
+          "type": "string",
+          "format": "date"
+        },
+        "endsOn": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "quota": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "status": {
+          "enum": [
+            "draft",
+            "active",
+            "ended"
+          ]
+        },
+        "eligibility": {
+          "$ref": "#/$defs/eligibility"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "delivery": {
+                "const": "link"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "link"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "delivery": {
+                "const": "contact"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "contact"
+            ]
+          }
+        }
+      ]
+    },
+    "approval": {
+      "type": "object",
+      "required": [
+        "offer",
+        "initiative",
+        "status"
+      ],
+      "properties": {
+        "offer": {
+          "$ref": "#/$defs/uuid"
+        },
+        "initiative": {
+          "$ref": "#/$defs/uuid"
+        },
+        "status": {
+          "enum": [
+            "waiting",
+            "approved",
+            "declined"
+          ]
+        },
+        "decidedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "checkResult": {
+      "type": "object",
+      "required": [
+        "valid",
+        "until"
+      ],
+      "properties": {
+        "valid": {
+          "type": "boolean"
+        },
+        "until": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        }
+      }
+    },
+    "discovery": {
+      "type": "object",
+      "required": [
+        "version",
+        "issuer",
+        "api"
+      ],
+      "properties": {
+        "version": {
+          "type": "string"
+        },
+        "issuer": {
+          "type": "string",
+          "pattern": "^did:"
+        },
+        "api": {
+          "$ref": "#/$defs/httpsUrl"
+        }
+      }
+    },
+    "error": {
+      "type": "object",
+      "required": [
+        "error"
+      ],
+      "properties": {
+        "error": {
+          "const": "unavailable"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "iss": "did:web:contribase.com",
+  "sub": "https://contribase.com/en/c/3f9a0c41d27be865",
+  "jti": "urn:uuid:8e7d6c5b-4a39-4f2e-9d1c-0b9a8f7e6d5c",
+  "nbf": 1796565600,
+  "vc": {
+    "@context": [
+      "https://www.w3.org/ns/credentials/v2",
+      "https://purl.imsglobal.org/spec/ob/v3p0/context-3.0.3.json"
+    ],
+    "id": "urn:uuid:8e7d6c5b-4a39-4f2e-9d1c-0b9a8f7e6d5c",
+    "type": ["VerifiableCredential", "OpenBadgeCredential"],
+    "issuer": {
+      "id": "did:web:contribase.com",
+      "type": ["Profile"],
+      "name": "Contribase",
+      "url": "https://contribase.com"
+    },
+    "validFrom": "2026-12-06T14:00:00Z",
+    "name": "Founding member · Green City Network",
+    "credentialSubject": {
+      "id": "https://contribase.com/en/c/3f9a0c41d27be865",
+      "type": ["AchievementSubject"],
+      "identifier": [
+        { "type": "IdentityObject", "hashed": false, "identityHash": "Agency B", "identityType": "name" }
+      ],
+      "achievement": {
+        "id": "https://contribase.com/en/i/green-city-network#2d3e4f5a-6b7c-4d8e-9f0a-1b2c3d4e5f6a",
+        "type": ["Achievement"],
+        "name": "Founding member",
+        "description": "Joined the network in its first year.",
+        "criteria": { "narrative": "Green City Network, by Green City Network" },
+        "creator": {
+          "id": "https://contribase.com/en/i/green-city-network",
+          "type": ["Profile"],
+          "name": "Green City Network"
+        }
+      }
+    }
+  }
+}
